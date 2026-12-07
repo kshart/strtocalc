@@ -99,5 +99,5 @@ func runSimpleExpression(str string) (string, error) {
 		})
 	}
 
-	return strconv.FormatFloat(valueOpArr[0].value, 'f', 6, 64), nil
+	return strconv.FormatFloat(valueOpArr[0].value, 'f', -1, 64), nil
 }
