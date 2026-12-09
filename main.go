@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"log"
+	"time"
 
 	"github.com/kshart/strtocalc/parser"
+	"golang.org/x/sync/errgroup"
 )
 
 // 1+1
@@ -26,9 +29,34 @@ func main() {
 		"(12+(123+(1234*3)/2)*1)^2",
 	}
 
-	for _, expression := range expressions {
-		result, _ := parser.Run(expression)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
 
-		log.Println(expression, " = ", result)
+	g, gCtx := errgroup.WithContext(ctx)
+
+	for i, expression := range expressions {
+		g.Go(func() error {
+			// defer func() {
+			// 	if x := recover(); x != nil {
+			// 		slog.Log(ctx, 1, fmt.Sprint(x))
+			// 	}
+			// }()
+
+			result, _ := parser.Run(expression)
+
+			select {
+			case <-time.After(time.Duration(i) * time.Second):
+			case <-gCtx.Done():
+				return gCtx.Err()
+			}
+
+			log.Printf("%d %s = %s", i, expression, result)
+
+			return nil
+		})
+	}
+
+	if err := g.Wait(); err != nil {
+		log.Println(err.Error())
 	}
 }
