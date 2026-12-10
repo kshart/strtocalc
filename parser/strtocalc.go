@@ -25,14 +25,16 @@ func Run(str string) (string, error) {
 		to := strings.Index(substr, ")")
 		substr = workStr[from+1 : from+1+to]
 
-		value, _ := runSimpleExpression(substr)
+		value, err := runSimpleExpression(substr)
+
+		if err != nil {
+			return "", err
+		}
 
 		workStr = workStr[:from] + value + workStr[from+1+to+1:]
 	}
 
-	result, _ := runSimpleExpression(workStr)
-
-	return result, nil
+	return runSimpleExpression(workStr)
 }
 
 func runSimpleExpression(str string) (string, error) {
@@ -42,12 +44,21 @@ func runSimpleExpression(str string) (string, error) {
 		index := strings.IndexAny(workStr, "^/*+-")
 
 		if index < 0 {
-			value, _ := strconv.ParseFloat(workStr, 64)
+			value, err := strconv.ParseFloat(workStr, 64)
 			valueOpArr = append(valueOpArr, ValueOp{value, ""})
+
+			if err != nil {
+				return "", err
+			}
+
 			break
 		}
 
-		value, _ := strconv.ParseFloat(workStr[:index], 64)
+		value, err := strconv.ParseFloat(workStr[:index], 64)
+		if err != nil {
+			return "", err
+		}
+
 		valueOpArr = append(valueOpArr, ValueOp{value, workStr[index : index+1]})
 		workStr = workStr[index+1:]
 	}

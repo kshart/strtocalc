@@ -17,6 +17,8 @@ import (
 // (1+(1+(1)))
 func main() {
 	expressions := []string{
+		"1/0.0.0",
+		"1/0",
 		"1+1",
 		"2*2",
 		"4/2",
@@ -42,7 +44,7 @@ func main() {
 			// 	}
 			// }()
 
-			result, _ := parser.Run(expression)
+			result, err := parser.Run(expression)
 
 			select {
 			case <-time.After(time.Duration(i) * time.Second):
@@ -50,7 +52,11 @@ func main() {
 				return gCtx.Err()
 			}
 
-			log.Printf("%d %s = %s", i, expression, result)
+			if err != nil {
+				log.Printf("%d %s stoped with error \"%s\"", i, expression, err.Error())
+			} else {
+				log.Printf("%d %s = %s", i, expression, result)
+			}
 
 			return nil
 		})
@@ -58,5 +64,15 @@ func main() {
 
 	if err := g.Wait(); err != nil {
 		log.Println(err.Error())
+	}
+	switch gCtx.(type) {
+	case nil:
+		log.Println("nil")
+	case context.Context:
+		log.Println("context.Context")
+	case error:
+		log.Println("error")
+	default:
+		log.Println("no nil")
 	}
 }

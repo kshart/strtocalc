@@ -28,4 +28,23 @@ func TestRun(t *testing.T) {
 			assert.Equal(tc, value, output)
 		})
 	}
+
+	for input, output := range tests {
+		t.Run(input, func(tc *testing.T) {
+			value, err := Run(input)
+
+			assert.Empty(tc, err)
+			assert.Equal(tc, value, output)
+		})
+	}
+
+	testsWithError := []string{"1.2.2+1"}
+
+	for _, input := range testsWithError {
+		t.Run(input, func(tc *testing.T) {
+			_, err := Run(input)
+
+			assert.Error(tc, err)
+		})
+	}
 }
